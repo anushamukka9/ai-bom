@@ -186,18 +186,19 @@ not per file.
 Full list in [docs/limitations.md](docs/limitations.md). Read it
 before you rely on this.
 
-## Companions
+## Part of a small suite
 
-Part of my agent security series:
+This is one of a small suite of agent security tools I build and maintain. Each one covers a different part of an agent system, and they are designed to work on their own or together:
 
 - [llm-sentinel](https://github.com/anushamukka9/llm-sentinel) guards prompts going in.
 - [mcp-audit](https://github.com/anushamukka9/mcp-audit) audits MCP server surfaces.
-- [rag-canary](https://github.com/anushamukka9/rag-canary) watches retrieval for canary leaks.
-- [agent-policy-kit](https://github.com/anushamukka9/agent-policy-kit) decides what agents may do.
-- [agent-audit](https://github.com/anushamukka9/agent-audit) keeps the tamper-evident record.
+- [rag-canary](https://github.com/anushamukka9/rag-canary) plants canary tokens in RAG corpora and watches retrieval for leaks.
+- [agent-policy-kit](https://github.com/anushamukka9/agent-policy-kit) decides what agents may do, as policy you can test.
+- [agent-audit](https://github.com/anushamukka9/agent-audit) keeps the tamper-evident record of what an agent did.
 - [output-contracts](https://github.com/anushamukka9/output-contracts) guards tool outputs coming out.
-- [agent-scopes](https://github.com/anushamukka9/agent-scopes) issues short-lived scoped credentials.
+- [agent-scopes](https://github.com/anushamukka9/agent-scopes) issues short-lived, task-scoped credentials.
 - [agent-redteam](https://github.com/anushamukka9/agent-redteam) runs adversarial checks against agents.
+- [agent-threat-model](https://github.com/anushamukka9/agent-threat-model) threat-models an agent system before you build it.
 
 ## Contributing
 
