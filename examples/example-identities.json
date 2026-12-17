@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "project": "example_project",
+  "generated_at": "2026-12-17T23:51:14Z",
+  "generator": "ai-bom 0.4.0",
+  "identities": [
+    {
+      "name": "support-agent-runner",
+      "kind": "service_account",
+      "source": "identities.json",
+      "owner": "platform team",
+      "scopes": [
+        "tickets:read",
+        "tickets:write"
+      ],
+      "detail": null
+    },
+    {
+      "name": "billing-export",
+      "kind": "api_key",
+      "source": "identities.json",
+      "owner": "finance ops",
+      "scopes": [
+        "billing:export"
+      ],
+      "detail": null
+    },
+    {
+      "name": "OPENAI_API_KEY",
+      "kind": "api_key",
+      "source": ".env.example",
+      "owner": null,
+      "scopes": [],
+      "detail": null
+    },
+    {
+      "name": "SUPPORT_API_TOKEN",
+      "kind": "api_key",
+      "source": ".env.example",
+      "owner": null,
+      "scopes": [],
+      "detail": null
+    },
+    {
+      "name": "filesystem",
+      "kind": "mcp_server",
+      "source": "mcp.json",
+      "owner": null,
+      "scopes": [],
+      "detail": null
+    },
+    {
+      "name": "ticket-db",
+      "kind": "mcp_server",
+      "source": "mcp.json",
+      "owner": null,
+      "scopes": [],
+      "detail": null
+    }
+  ]
+}

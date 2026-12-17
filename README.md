@@ -5,7 +5,9 @@ models, tools, MCP servers, datasets, and prompts into a manifest
 with a tamper-evident digest, and v0.2.0 signs it with Ed25519 so a
 rewritten manifest cannot pass as the original. Since v0.3.0 it also
 exports CycloneDX, so existing SBOM tooling can read the list too.
-Know what your agent is made of before it runs.
+Since v0.4.0 it inventories the machine identities the app runs as,
+by name and scope only, never by credential value. Know what your
+agent is made of, and what it can act as, before it runs.
 
 ## Quickstart
 
@@ -98,6 +100,37 @@ Exit codes: 0 means fine, 1 means verify found a problem or diff
 found differences, 2 means the inputs could not be read. Details in
 [docs/cli.md](docs/cli.md).
 
+## Machine identities
+
+A manifest says what an agent is made of. A review also asks what
+the agent can act as, and that list is the machine identities:
+service accounts, API keys, and MCP servers. Since v0.4.0:
+
+```bash
+ai-bom identities ./my-agent-app
+ai-bom identities ./my-agent-app --format markdown --output identities.md
+```
+
+```python
+from ai_bom import scan_identities
+
+inventory = scan_identities("my-agent-app")
+print(inventory.counts())
+# {'service_account': 1, 'api_key': 3, 'mcp_server': 2, 'other': 0}
+print([item.name for item in inventory.owners_missing()])
+```
+
+The inventory records a name, a kind, an owner when one is declared,
+and scopes when they are declared. It never records a credential
+value: an API key is its variable name, and a service account file
+contributes its client email and project only, never its private
+key. The Markdown form is a table made to paste into a review.
+Ready-made exports for the example project are in
+[examples/example-identities.json](examples/example-identities.json)
+and [examples/example-identities.md](examples/example-identities.md),
+and the full story, including what a declared scope does and does
+not prove, is in [docs/machine-identities.md](docs/machine-identities.md).
+
 ## CycloneDX export
 
 Most SBOM tooling already speaks CycloneDX, so v0.3.0 translates:
@@ -149,11 +182,12 @@ across all five categories.
 
 | Benchmark | Result |
 |---|---|
-| Manifest build (fixture project, 13 components) | 1.43 ms average |
-| Scan throughput | 702 scans/sec |
-| Verify (manifest plus file hashes) | 2,977 verifies/sec |
-| Sign a manifest digest (Ed25519) | 6.67 ms average, 150 signs/sec |
-| Verify a signature (Ed25519) | 9.95 ms average, 101 verifies/sec |
+| Manifest build (fixture project, 13 components) | 1.74 ms average |
+| Scan throughput | 575 scans/sec |
+| Machine identity inventory (fixture project, 6 identities) | 0.62 ms average, 1,604 scans/sec |
+| Verify (manifest plus file hashes) | 2,750 verifies/sec |
+| Sign a manifest digest (Ed25519) | 6.43 ms average, 156 signs/sec |
+| Verify a signature (Ed25519) | 9.59 ms average, 104 verifies/sec |
 
 Scanning is file walking plus hashing. A real project with large
 datasets will be bound by hashing those files, which is the honest
@@ -182,6 +216,12 @@ not per file.
 - **Dataset contents are never inspected.** The manifest records
   name, path, size, and hash. It cannot tell you a dataset is
   poisoned, licensed wrong, or full of PII.
+- **Identity scopes are declarations, not proof.** The machine
+  identity inventory (v0.4.0) records the owner and scopes a
+  project declares for a key or a service account. Nothing here
+  checks them against the provider, and a key named in an
+  `.env.example` file is a key the app expects, not proof a live
+  key exists. Credential values are never recorded, by design.
 
 Full list in [docs/limitations.md](docs/limitations.md). Read it
 before you rely on this.

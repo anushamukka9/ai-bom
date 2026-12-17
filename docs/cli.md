@@ -18,6 +18,8 @@ ai-bom keygen                                         # an Ed25519 keypair in th
 ai-bom scan ./app -o manifest.json --sign-key ai-bom-private.key   # scan and sign in one step
 ai-bom sign manifest.json --key ai-bom-private.key    # sign a manifest you already have
 ai-bom verify manifest.json ./app --require-signature --public-key ai-bom-public.key
+ai-bom identities ./my-agent-app                      # machine identity inventory, JSON
+ai-bom identities ./my-agent-app --format markdown    # the same, as a review table
 ```
 
 Details that matter:
@@ -40,6 +42,11 @@ Details that matter:
   unless `--output` says otherwise.
 - `export` writes CycloneDX 1.5 JSON, to `--output` or stdout.
   The mapping is documented in [cyclonedx.md](cyclonedx.md).
+- `identities` writes a machine identity inventory, separate from
+  the manifest: service accounts, API keys by variable name only,
+  and MCP servers, with owners and scopes where they are declared.
+  Credential values are never printed or written, in either format.
+  The full guide is [machine-identities.md](machine-identities.md).
 - `diff` matches components by category, name, and path. A version
   bump and a hash change both count as `changed`, and the printed
   line says which fields moved.
