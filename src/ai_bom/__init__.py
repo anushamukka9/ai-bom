@@ -16,11 +16,19 @@ Quickstart:
     assert result.valid
 """
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 from ai_bom.cyclonedx import manifest_to_cyclonedx_json, to_cyclonedx
 from ai_bom.diff import ComponentChange, Diff, diff_manifests
 from ai_bom.discovery import KNOWN_PACKAGES, scan_project, sha256_file
+from ai_bom.identities import (
+    IDENTITY_SCHEMA_VERSION,
+    KINDS,
+    IdentityInventory,
+    MachineIdentity,
+    render_identities_markdown,
+    scan_identities,
+)
 from ai_bom.models import CATEGORIES, SCHEMA_VERSION, Component, Manifest
 from ai_bom.signing import (
     Signature,
@@ -35,11 +43,15 @@ from ai_bom.verify import VerifyResult, verify_manifest
 
 __all__ = [
     "CATEGORIES",
+    "IDENTITY_SCHEMA_VERSION",
+    "KINDS",
     "KNOWN_PACKAGES",
     "SCHEMA_VERSION",
     "Component",
     "ComponentChange",
     "Diff",
+    "IdentityInventory",
+    "MachineIdentity",
     "Manifest",
     "Signature",
     "VerifyResult",
@@ -49,6 +61,8 @@ __all__ = [
     "load_private_key",
     "load_public_key",
     "manifest_to_cyclonedx_json",
+    "render_identities_markdown",
+    "scan_identities",
     "scan_project",
     "sha256_file",
     "sign_manifest",

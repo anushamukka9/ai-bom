@@ -51,6 +51,13 @@ hard way.
 - **Versions are only as good as their sources.** A pinned
   requirement records its pin. A range records nothing, because the
   resolved version lives in your environment, not in the tree.
+- **Machine identity scopes are declarations.** The identity
+  inventory (v0.4.0) records the owner and scopes a project
+  declares, and a key named in an env file is a name, not proof a
+  live key exists or that it can do what the declaration claims.
+  Checking that belongs to the provider. Credential values are
+  never recorded, so the inventory also cannot tell you a key is
+  weak, reused, or overdue for rotation.
 
 None of this makes the tool useless. It makes it an inventory with
 a tripwire, which is the job most agent setups actually need done:

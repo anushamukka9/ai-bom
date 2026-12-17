@@ -8,6 +8,9 @@ other; a test scans both and expects identical counts.
 
 Expected inventory: 4 models, 2 tools, 2 MCP servers, 2 datasets,
 3 prompts. 13 components in total.
+
+Expected machine identities: 1 service account, 3 API keys (one
+declared, two named in the env example), 2 MCP servers. 6 in total.
 """
 
 from __future__ import annotations
@@ -20,6 +23,13 @@ EXPECTED_COUNTS = {
     "mcp_servers": 2,
     "datasets": 2,
     "prompts": 3,
+}
+
+EXPECTED_IDENTITY_COUNTS = {
+    "service_account": 1,
+    "api_key": 3,
+    "mcp_server": 2,
+    "other": 0,
 }
 
 FIXTURE_FILES: dict[str, str] = {
@@ -44,6 +54,17 @@ FIXTURE_FILES: dict[str, str] = {
         "  }\n"
         "}\n"
     ),
+    "identities.json": (
+        "{\n"
+        '  "machine_identities": [\n'
+        '    {"name": "support-agent-runner", "kind": "service_account",\n'
+        '     "owner": "platform team", "scopes": ["tickets:read", "tickets:write"]},\n'
+        '    {"name": "billing-export", "kind": "api_key",\n'
+        '     "owner": "finance ops", "scopes": ["billing:export"]}\n'
+        "  ]\n"
+        "}\n"
+    ),
+    ".env.example": ("OPENAI_API_KEY=replace-with-your-key\nSUPPORT_API_TOKEN=replace-me\n"),
     "prompts/system.prompt": (
         "You are a support agent for a small software company.\n"
         "Answer from the ticket history and the FAQ. If you do not\n"

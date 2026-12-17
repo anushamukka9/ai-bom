@@ -7,15 +7,20 @@ for the signing operations, against the bundled fixture project (13
 components: 4 models, 2 tools, 2 MCP servers, 2 datasets, 3
 prompts). The v0.1.0 run measured 677 scans/sec and 2,947
 verifies/sec, so treat these as ballpark figures for a small tree,
-not promises.
+not promises. Refreshed for v0.4.0 in December 2026, on the same
+terms; the scan number moved down from the v0.3.0 run, which is
+machine variance on a shared VM plus two more small files in the
+fixture, and it is reported as measured rather than smoothed over.
 
 | Benchmark | Result |
 |---|---|
-| Manifest build (fixture project, 13 components) | 1.43 ms average |
-| Scan throughput | 702 scans/sec |
-| Verify (manifest plus file hashes) | 2,977 verifies/sec |
-| Sign a manifest digest (Ed25519) | 6.67 ms average, 150 signs/sec |
-| Verify a signature (Ed25519) | 9.95 ms average, 101 verifies/sec |
+| Manifest build (fixture project, 13 components) | 1.74 ms average |
+| Scan throughput | 575 scans/sec |
+| Machine identity inventory (fixture project, 6 identities) | 0.62 ms average |
+| Identity scan throughput | 1,604 scans/sec |
+| Verify (manifest plus file hashes) | 2,750 verifies/sec |
+| Sign a manifest digest (Ed25519) | 6.43 ms average, 156 signs/sec |
+| Verify a signature (Ed25519) | 9.59 ms average, 104 verifies/sec |
 
 ## What this measures, and what it does not
 
@@ -27,6 +32,13 @@ which is the honest cost of knowing they did not change. Verify is
 the same story from the other side: digests plus re-hashing, no
 parsing of dependency files, so it runs several times faster than a
 scan.
+
+The identity inventory is cheaper than a manifest scan on the
+same tree: it parses declarations, MCP configs, and env names, and
+hashes nothing, because a credential value is never recorded and a
+service account file is read for two fields only. That is why it
+runs faster per scan here, not because it does less checking of
+the things it does record.
 
 Signing is the pure Python Ed25519 in `ai_bom/signing.py`, timed on
 signing a manifest digest, which is the only thing this tool ever

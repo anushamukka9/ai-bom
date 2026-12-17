@@ -23,7 +23,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from ai_bom.benchmark import bench_scan  # noqa: E402
 from ai_bom.discovery import scan_project  # noqa: E402
-from ai_bom.fixture import EXPECTED_COUNTS, build_fixture_project  # noqa: E402
+from ai_bom.fixture import (  # noqa: E402
+    EXPECTED_COUNTS,
+    EXPECTED_IDENTITY_COUNTS,
+    build_fixture_project,
+)
+from ai_bom.identities import scan_identities  # noqa: E402
 from ai_bom.signing import generate_keypair, sign, signing_message, verify  # noqa: E402
 from ai_bom.verify import verify_manifest  # noqa: E402
 
@@ -56,8 +61,19 @@ def main() -> None:
         for category, count in counts.items():
             print(f"  {category}: {count}")
 
+        inventory = scan_identities(fixture, generated_at="2026-01-01T00:00:00Z")
+        identity_counts = inventory.counts()
+        assert identity_counts == EXPECTED_IDENTITY_COUNTS, (
+            f"fixture identity counts drifted: {identity_counts}"
+        )
+        print(f"fixture identities: {sum(identity_counts.values())} machine identities")
+
         scan_rate = _time(
             lambda: scan_project(fixture, generated_at="2026-01-01T00:00:00Z"),
+            scan_iterations,
+        )
+        identity_rate = _time(
+            lambda: scan_identities(fixture, generated_at="2026-01-01T00:00:00Z"),
             scan_iterations,
         )
         verify_rate = _time(lambda: verify_manifest(manifest, fixture), verify_iterations)
@@ -73,6 +89,8 @@ def main() -> None:
 
     print(f"scan fixture project:   {scan_rate:>12,.1f} scans/sec")
     print(f"  average build time:   {1000.0 / scan_rate:>12,.2f} ms")
+    print(f"identity inventory:     {identity_rate:>12,.1f} scans/sec")
+    print(f"  average build time:   {1000.0 / identity_rate:>12,.2f} ms")
     print(f"verify manifest+files:  {verify_rate:>12,.1f} verifies/sec")
     print(f"smoke bench_scan:       {smoke_rate:>12,.1f} scans/sec")
     print(f"sign manifest digest:   {sign_rate:>12,.1f} signs/sec")

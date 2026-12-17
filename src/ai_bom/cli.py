@@ -9,6 +9,7 @@ Commands:
 - ``ai-bom keygen [--private FILE] [--public FILE]``
 - ``ai-bom export <manifest> [--format cyclonedx] [--output FILE]``
 - ``ai-bom sign <manifest> --key FILE [--output FILE]``
+- ``ai-bom identities <path> [--output FILE] [--format json|markdown]``
 
 Exit codes, everywhere:
 
@@ -31,6 +32,7 @@ from ai_bom import __version__
 from ai_bom.cyclonedx import manifest_to_cyclonedx_json
 from ai_bom.diff import diff_manifests
 from ai_bom.discovery import scan_project
+from ai_bom.identities import render_identities_markdown, scan_identities
 from ai_bom.models import CATEGORIES, Manifest
 from ai_bom.signing import (
     generate_keypair,
@@ -144,6 +146,30 @@ def cmd_scan(args: argparse.Namespace) -> int:
         counts = manifest.counts()
         total = sum(counts.values())
         print(f"wrote {args.output}: {total} components, digest {manifest.digest[:16]}...")
+    else:
+        print(output, end="" if output.endswith("\n") else "\n")
+    return EXIT_OK
+
+
+def cmd_identities(args: argparse.Namespace) -> int:
+    root = Path(args.path)
+    if not root.is_dir():
+        print(f"error: not a directory: {args.path}", file=sys.stderr)
+        return EXIT_USAGE
+    inventory = scan_identities(root)
+    if args.format == "markdown":
+        output = render_identities_markdown(inventory)
+    else:
+        output = inventory.to_json()
+    if args.output:
+        try:
+            Path(args.output).write_text(output, encoding="utf-8")
+        except OSError as exc:
+            print(f"error: cannot write inventory: {exc}", file=sys.stderr)
+            return EXIT_USAGE
+        counts = inventory.counts()
+        total = sum(counts.values())
+        print(f"wrote {args.output}: {total} machine identities, values never recorded")
     else:
         print(output, end="" if output.endswith("\n") else "\n")
     return EXIT_OK
@@ -334,6 +360,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_export.add_argument("--output", "-o", default=None, help="write the export here")
     p_export.set_defaults(func=cmd_export)
+
+    p_identities = sub.add_parser(
+        "identities", help="inventory machine identities: service accounts, API keys, MCP servers"
+    )
+    p_identities.add_argument("path", help="project directory to scan")
+    p_identities.add_argument("--output", "-o", default=None, help="write the inventory here")
+    p_identities.add_argument("--format", choices=["json", "markdown"], default="json")
+    p_identities.set_defaults(func=cmd_identities)
 
     p_diff = sub.add_parser("diff", help="compare two manifests")
     p_diff.add_argument("old", help="older manifest JSON file")

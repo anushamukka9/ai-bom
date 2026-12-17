@@ -1,0 +1,21 @@
+{
+  "machine_identities": [
+    {
+      "kind": "service_account",
+      "name": "support-agent-runner",
+      "owner": "platform team",
+      "scopes": [
+        "tickets:read",
+        "tickets:write"
+      ]
+    },
+    {
+      "kind": "api_key",
+      "name": "billing-export",
+      "owner": "finance ops",
+      "scopes": [
+        "billing:export"
+      ]
+    }
+  ]
+}

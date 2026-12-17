@@ -8,7 +8,7 @@
       {
         "vendor": "Anusha Mukka",
         "name": "ai-bom",
-        "version": "0.3.0"
+        "version": "0.4.0"
       }
     ],
     "component": {
@@ -30,7 +30,7 @@
         "value": "false"
       }
     ],
-    "timestamp": "2026-11-21T23:52:10Z"
+    "timestamp": "2026-12-17T23:51:10Z"
   },
   "components": [
     {
